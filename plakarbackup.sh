@@ -176,14 +176,12 @@ __plakar_launch() {
     if [[ -n "$OPTS" ]]; then
         eval "opts_array=($OPTS)"
     fi
-    for FILE in "${FILETAB[@]}"; do
-        __log "$PLAKAR at @$REPONAME backup ${opts_array[*]} $FILE"
-		__log "Backing up $FILE to $REPONAME ..."
-        $PLAKAR at "@$REPONAME" backup "${opts_array[@]}" "$FILE" 2>&1 | tee -a $LOGFILE
-        if [[ $? -ne 0 ]]; then
-            __error "Error during plakar backup of $FILE." 1
-        fi
-    done
+	__log "$PLAKAR at @$REPONAME backup ${opts_array[*]} ${FILETAB[*]}"
+	__log "Backing up ${#FILETAB[@]} path(s) to $REPONAME ..."
+	$PLAKAR at "@$REPONAME" backup "${opts_array[@]}" "${FILETAB[@]}" 2>&1 | tee -a $LOGFILE
+	if [[ $? -ne 0 ]]; then
+		__error "Error during plakar backup." 1
+	fi
 }
 
 __plakar_sync() {
