@@ -278,6 +278,12 @@ This program is free software licensed under the MIT License. See the [LICENSE](
 
 ## 📜 Changelog
 
+### v0.4 (2026/06/30)
+- Added support for quoted paths in plakar backup options (plakar v1.1.3 is now supporting multi directory)
+
+### v0.3 (2026/03/12)
+- Added plakar backup extra options (-opts) support
+
 ### v0.2 (2026/01/17)
 - Added `-sto` option for syncing to other repositories
 - Multi-repository sync support

@@ -17,11 +17,11 @@
 # 2026/01/16 - v0.1 - Creation of plakarbackup.sh
 # 2026/01/17 - v0.2 - Add sync (-sto) option
 # 2026/03/12 - v0.3 - Add plakar backup extra options (-opts) support
-#
+# 2026/06/30 - v0.4 - Add support for quoted paths in plakar backup options (plakar v1.1.3 is now supporting multi directory)
 ########################################################################################################################
 
 
-ver="0.3"
+ver="0.4"
 
 BANNERINIT="=======================- PLAKARBACKUP LOG -========================="
 BANNEREND="==================- END of PLAKARBACKUP LOG -======================="
@@ -169,21 +169,19 @@ __terminate() {
 }
 
 __plakar_launch() {
-    # Launch plakar backup
-    # Convert OPTS string to array to preserve quoted paths containing spaces
-    # e.g. OPTS="-ignore '/path/with spaces' -tag daily"
-    local opts_array=()
-    if [[ -n "$OPTS" ]]; then
-        eval "opts_array=($OPTS)"
-    fi
-    for FILE in "${FILETAB[@]}"; do
-        __log "$PLAKAR at @$REPONAME backup ${opts_array[*]} $FILE"
-		__log "Backing up $FILE to $REPONAME ..."
-        $PLAKAR at "@$REPONAME" backup "${opts_array[@]}" "$FILE" 2>&1 | tee -a $LOGFILE
-        if [[ $? -ne 0 ]]; then
-            __error "Error during plakar backup of $FILE." 1
-        fi
-    done
+	# Launch plakar backup
+	# Convert OPTS string to array to preserve quoted paths containing spaces
+	# e.g. OPTS="-ignore '/path/with spaces' -tag daily"
+	local opts_array=()
+	if [[ -n "$OPTS" ]]; then
+		eval "opts_array=($OPTS)"
+	fi
+	__log "$PLAKAR at @$REPONAME backup ${opts_array[*]} ${FILETAB[*]}"
+	__log "Backing up ${#FILETAB[@]} path(s) to $REPONAME ..."
+	$PLAKAR at "@$REPONAME" backup "${opts_array[@]}" "${FILETAB[@]}" 2>&1 | tee -a $LOGFILE
+	if [[ $? -ne 0 ]]; then
+		__error "Error during plakar backup." 1
+	fi
 }
 
 __plakar_sync() {
