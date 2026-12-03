@@ -114,7 +114,7 @@ For more information, refer to the [plakar documentation](https://plakar.io/docs
 ### Syntax
 
 ```bash
-plakarbackup [-h] [-m] [-mf] [-sto <repo1>,<repo2>, ...] [-opts "<plakar backup options>"] <repo_name> [<files>]
+plakarbackup [-h] [-m] [-mf] [-sto <repo1>,<repo2>, ...] [-ignore <pattern>]... [-opts "<plakar backup options>"] <repo_name> [<files>]
 ```
 
 ### Options
@@ -125,6 +125,7 @@ plakarbackup [-h] [-m] [-mf] [-sto <repo1>,<repo2>, ...] [-opts "<plakar backup 
 | `-m` | Send log by email (success AND failure) |
 | `-mf` | Send log by email ONLY on failure |
 | `-sto <repos>` | Specify sync target repositories (comma-separated) |
+| `-ignore <pattern>` | Exclude paths matching a pattern from the backup; can be repeated |
 | `-opts "<plakar backup options>"` | Specify additional options to pass to plakar backup command  (refer to plakar doc) |
 | `<repo_name>` | Plakar repository name (required) |
 | `<files>` | Files/directories to backup (optional, overrides INI config) |
@@ -154,6 +155,16 @@ plakarbackup mybackup /home/user/important /etc/config
 #### Backup with sync to other repositories
 ```bash
 plakarbackup -sto remote-backup,cloud-backup mybackup
+```
+
+#### Exclude paths by pattern
+```bash
+plakarbackup -ignore '*.log' -ignore 'cache/**' mybackup /home/user/data
+```
+
+Patterns can also be configured persistently in the INI file's `OPTS` value, for example:
+```ini
+OPTS=-ignore '*.log' -ignore 'cache/**'
 ```
 
 #### Complete backup with email and sync
@@ -278,6 +289,9 @@ This program is free software licensed under the MIT License. See the [LICENSE](
 
 ## 📜 Changelog
 
+### v0.5 (2026/12/03)
+- Added repeatable `-ignore <pattern>` option for excluding paths from backups
+
 ### v0.4 (2026/06/30)
 - Added support for quoted paths in plakar backup options (plakar v1.1.3 is now supporting multi directory)
 
@@ -297,4 +311,3 @@ This program is free software licensed under the MIT License. See the [LICENSE](
 ---
 
 *This README was initially generated with AI assistance.*
-

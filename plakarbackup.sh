@@ -18,10 +18,11 @@
 # 2026/01/17 - v0.2 - Add sync (-sto) option
 # 2026/03/12 - v0.3 - Add plakar backup extra options (-opts) support
 # 2026/06/30 - v0.4 - Add support for quoted paths in plakar backup options (plakar v1.1.3 is now supporting multi directory)
+# 2026/12/03 - v0.5 - Add direct support for repeatable -ignore patterns
 ########################################################################################################################
 
 
-ver="0.4"
+ver="0.5"
 
 BANNERINIT="=======================- PLAKARBACKUP LOG -========================="
 BANNEREND="==================- END of PLAKARBACKUP LOG -======================="
@@ -43,13 +44,14 @@ __help()
 	cat <<END_HELP
 plakarbackup -- Backup files with plakar
 
-USAGE: plakarbackup [-h] [-m] [-mf] [-sto <repo1>,<repo2>, ...] <repo name> [<files>]
+USAGE: plakarbackup [-h] [-m] [-mf] [-sto <repo1>,<repo2>, ...] [-ignore <pattern>]... <repo name> [<files>]
 
 OPTIONS:
 	-h this help
 	-m send backup log by email - check mail section in .ini file
 	-mf send backup log by email only on failure
 	-sto <repo1>,<repo2>, ... specify repositories to sync the repo to after the backup
+	-ignore <pattern> exclude paths matching pattern from the backup (can be repeated)
 	-opts "plakar backup options" specify additional options to pass to plakar backup command 
 		(e.g. -[-concurrency number] [-force-timestamp timestamp] [-ignore pattern] [-ignore-file file] [-check] 
 		[-no-xattr] [-o option=value] [-packfiles path] [-quiet] [-silent] [-tag tag] [-scan] [place] )
@@ -176,9 +178,13 @@ __plakar_launch() {
 	if [[ -n "$OPTS" ]]; then
 		eval "opts_array=($OPTS)"
 	fi
-	__log "$PLAKAR at @$REPONAME backup ${opts_array[*]} ${FILETAB[*]}"
+	local ignore_args=()
+	for pattern in "${IGNORETAB[@]}"; do
+		ignore_args+=( -ignore "$pattern" )
+	done
+	__log "$PLAKAR at @$REPONAME backup ${ignore_args[*]} ${opts_array[*]} ${FILETAB[*]}"
 	__log "Backing up ${#FILETAB[@]} path(s) to $REPONAME ..."
-	$PLAKAR at "@$REPONAME" backup "${opts_array[@]}" "${FILETAB[@]}" 2>&1 | tee -a $LOGFILE
+	$PLAKAR at "@$REPONAME" backup "${ignore_args[@]}" "${opts_array[@]}" "${FILETAB[@]}" 2>&1 | tee -a $LOGFILE
 	if [[ $? -ne 0 ]]; then
 		__error "Error during plakar backup." 1
 	fi
@@ -206,6 +212,7 @@ MAIL=false
 SUCCESS=false
 ALWAYSMAIL=false
 STOTAB=()
+IGNORETAB=()
 OPTS=""
 
 while [ -n "$1" ]; do
@@ -218,6 +225,12 @@ case $1 in
 			echo "Error: -sto requires a comma-separated list of repositories."; exit 1
 		fi
 		IFS=',' read -ra STOTAB <<< "$2"
+		shift; shift;;
+	-ignore)
+		if [[ -z "$2" ]]; then
+			echo "Error: -ignore requires a pattern."; exit 1
+		fi
+		IGNORETAB+=( "$2" )
 		shift; shift;;
 	-opts)
 		if [[ -z "$2" ]]; then
