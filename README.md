@@ -162,6 +162,11 @@ plakarbackup -sto remote-backup,cloud-backup mybackup
 plakarbackup -ignore '*.log' -ignore 'cache/**' mybackup /home/user/data
 ```
 
+Quote patterns containing `*`, `?`, or other shell metacharacters so the shell passes them to `plakarbackup` unchanged. For example:
+```bash
+plakarbackup -ignore '*appdata_*/preview/*' mybackup /home/user/data
+```
+
 Patterns can also be configured persistently in the INI file's `OPTS` value, for example:
 ```ini
 OPTS=-ignore '*.log' -ignore 'cache/**'
@@ -288,6 +293,9 @@ This program is free software licensed under the MIT License. See the [LICENSE](
 - [Project GitHub](https://github.com/D4void/plakarbackup)
 
 ## 📜 Changelog
+
+### v0.6 (2026/12/03)
+- Show shell-quoted backup arguments in the log to make patterns containing metacharacters unambiguous
 
 ### v0.5 (2026/12/03)
 - Added repeatable `-ignore <pattern>` option for excluding paths from backups

@@ -19,10 +19,11 @@
 # 2026/03/12 - v0.3 - Add plakar backup extra options (-opts) support
 # 2026/06/30 - v0.4 - Add support for quoted paths in plakar backup options (plakar v1.1.3 is now supporting multi directory)
 # 2026/12/03 - v0.5 - Add direct support for repeatable -ignore patterns
+# 2026/12/03 - v0.6 - Log backup arguments with shell quoting for clarity
 ########################################################################################################################
 
 
-ver="0.5"
+ver="0.6"
 
 BANNERINIT="=======================- PLAKARBACKUP LOG -========================="
 BANNEREND="==================- END of PLAKARBACKUP LOG -======================="
@@ -51,7 +52,7 @@ OPTIONS:
 	-m send backup log by email - check mail section in .ini file
 	-mf send backup log by email only on failure
 	-sto <repo1>,<repo2>, ... specify repositories to sync the repo to after the backup
-	-ignore <pattern> exclude paths matching pattern from the backup (can be repeated)
+	-ignore <pattern> exclude paths matching pattern from the backup (repeatable; quote shell wildcards)
 	-opts "plakar backup options" specify additional options to pass to plakar backup command 
 		(e.g. -[-concurrency number] [-force-timestamp timestamp] [-ignore pattern] [-ignore-file file] [-check] 
 		[-no-xattr] [-o option=value] [-packfiles path] [-quiet] [-silent] [-tag tag] [-scan] [place] )
@@ -182,9 +183,12 @@ __plakar_launch() {
 	for pattern in "${IGNORETAB[@]}"; do
 		ignore_args+=( -ignore "$pattern" )
 	done
-	__log "$PLAKAR at @$REPONAME backup ${ignore_args[*]} ${opts_array[*]} ${FILETAB[*]}"
+	local backup_command=( "$PLAKAR" at "@$REPONAME" backup "${ignore_args[@]}" "${opts_array[@]}" "${FILETAB[@]}" )
+	local command_log
+	printf -v command_log '%q ' "${backup_command[@]}"
+	__log "${command_log% }"
 	__log "Backing up ${#FILETAB[@]} path(s) to $REPONAME ..."
-	$PLAKAR at "@$REPONAME" backup "${ignore_args[@]}" "${opts_array[@]}" "${FILETAB[@]}" 2>&1 | tee -a $LOGFILE
+	"${backup_command[@]}" 2>&1 | tee -a $LOGFILE
 	if [[ $? -ne 0 ]]; then
 		__error "Error during plakar backup." 1
 	fi
